@@ -102,7 +102,7 @@ std::string detect_datel(Context &ctx, const TOC &toc, std::fstream &fs_scram, s
                 if(sub_range.first)
                 {
                     ctx.protection.emplace_back(lba_to_sample(sub_range.first, *write_offset), lba_to_sample(sub_range.second, *write_offset));
-                    sub_range = {0, 0};
+                    sub_range = { 0, 0 };
                 }
             }
         }
