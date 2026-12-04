@@ -110,7 +110,7 @@ std::string detect_datel(Context &ctx, const TOC &toc, std::fstream &fs_scram, s
         if(sub_range.first)
             ctx.protection.emplace_back(lba_to_sample(sub_range.first, *write_offset), lba_to_sample(sub_range.second, *write_offset));
 
-        if(range.second > range.first)
+        if(full_range.second > full_range.first)
             protection = std::format("PS2/Datel {}, C2: {}, range: {}-{}", protected_filename, c2_sector_count, full_range.first, full_range.second - 1);
     }
 
