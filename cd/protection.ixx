@@ -79,7 +79,9 @@ std::string detect_datel(Context &ctx, const TOC &toc, std::fstream &fs_scram, s
 
     if(!protected_filename.empty())
     {
-        std::pair<int32_t, int32_t> range(0, 0);
+        std::pair<int32_t, int32_t> full_range(0, 0);
+        std::pair<int32_t, int32_t> sub_range(0, 0);
+        uint32_t c2_sector_count = 0;
         for(int32_t lba = first_file_lba, lba_end = std::min(track1_end, 5000); lba < lba_end; ++lba)
         {
             std::vector<State> state(CD_DATA_SIZE_SAMPLES);
@@ -87,23 +89,29 @@ std::string detect_datel(Context &ctx, const TOC &toc, std::fstream &fs_scram, s
 
             if(std::any_of(state.begin(), state.end(), [](State s) { return s == State::ERROR_C2; }))
             {
-                if(!range.first)
-                    range.first = lba;
-                range.second = lba + 1;
+                ++c2_sector_count;
+                if(!full_range.first)
+                    full_range.first = lba;
+                if(!sub_range.first)
+                    sub_range.first = lba;
+                full_range.second = lba + 1;
+                sub_range.second = lba + 1;
             }
             else
             {
-                if(range.first)
-                    break;
+                if(sub_range.first)
+                {
+                    ctx.protection.emplace_back(lba_to_sample(sub_range.first, *write_offset), lba_to_sample(sub_range.second, *write_offset));
+                    sub_range = {0, 0};
+                }
             }
         }
 
-        if(range.second > range.first)
-        {
-            protection = std::format("PS2/Datel {}, C2: {}, range: {}-{}", protected_filename, range.second - range.first, range.first, range.second - 1);
+        if(sub_range.first)
+            ctx.protection.emplace_back(lba_to_sample(sub_range.first, *write_offset), lba_to_sample(sub_range.second, *write_offset));
 
-            ctx.protection.emplace_back(lba_to_sample(range.first, *write_offset), lba_to_sample(range.second, *write_offset));
-        }
+        if(range.second > range.first)
+            protection = std::format("PS2/Datel {}, C2: {}, range: {}-{}", protected_filename, c2_sector_count, full_range.first, full_range.second - 1);
     }
 
     return protection;
