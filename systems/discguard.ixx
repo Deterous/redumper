@@ -56,7 +56,7 @@ public:
         for(int32_t lba = 450; lba <= 525; ++lba)
         {
             auto &Q = subq[lba - LBA_START];
-            if(Q.adr == 1 && bcd_decode(Q.mode1.tno) == toc.sessions.front().tracks[0].track_number && bcd_decode(Q.mode1.point_index) == 2)
+            if(Q.adr == 1 && bcd_decode(Q.mode1.tno) == 1 && bcd_decode(Q.mode1.point_index) == 2)
                 ++index2_matches;
         }
         if(index2_matches * 2 < 525 - 450 + 1)
